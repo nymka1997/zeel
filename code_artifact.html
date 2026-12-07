@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="mn" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ХурданЗээл.мн | Ухаалаг Цахим Зээлийн Платформ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#060911',
+                        slateDark: '#0d1321',
+                        cardDark: '#131b2e',
+                        emeraldNeon: '#10b981',
+                        goldAccent: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #060911;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(19, 27, 46, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+        }
+
+        .glass-card-highlight {
+            background: linear-gradient(145deg, rgba(19, 27, 46, 0.9) 0%, rgba(13, 19, 33, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            box-shadow: 0 0 35px rgba(16, 185, 129, 0.1);
+        }
+
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            height: 8px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            border: 4px solid #060911;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.8);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Ambient Background Glows */
+        .glow-orb-1 {
+            position: fixed;
+            top: -10%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, rgba(6, 9, 17, 0) 70%);
+            z-index: -1;
+            pointer-events: none;
+        }
+        .glow-orb-2 {
+            position: fixed;
+            bottom: -15%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, rgba(6, 9, 17, 0) 70%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Virtual Credit Card Gradient */
+        .credit-limit-card {
+            background: linear-gradient(135deg, #064e3b 0%, #0f172a 55%, #1e1b4b 100%);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+        .credit-limit-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060911;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        @keyframes pulseSlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .animate-pulse-slow {
+            animation: pulseSlow 2.5s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+    <!-- Ambient Background Effects -->
+    <div class="glow-orb-1"></div>
+    <div class="glow-orb-2"></div>
+
+    <!-- Custom Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-[#060911]/80 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#" onclick="scrollToTop()" class="flex items-center gap-3 group">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-bolt text-slate-950 text-xl"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-extrabold tracking-tight text-white">Хурдан<span class="text-emerald-400">Зээл</span>.мн</span>
+                    <span class="block text-[11px] text-slate-400 tracking-wider uppercase">Ухаалаг Финтек</span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                <a href="#calculator-section" class="hover:text-emerald-400 transition-colors">Зээлийн тооцоолуур</a>
+                <a href="#dashboard-section" class="hover:text-emerald-400 transition-colors">Эрх шалгах</a>
+                <a href="#steps-section" class="hover:text-emerald-400 transition-colors">Хэрхэн ажилладаг вэ?</a>
+            </nav>
+
+            <!-- Auth / User Status Area -->
+            <div id="navAuthArea" class="flex items-center gap-3">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        
+        <!-- Hero & Interactive Loan Calculator Section -->
+        <section id="calculator-section" class="relative pt-12 pb-16 lg:pt-20 lg:pb-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    
+                    <!-- Left Column: Value Proposition -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-semibold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            24/7 Автомат Зээлийн Систем
+                        </div>
+                        
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.15]">
+                            Санхүүгийн хэрэгцээгээ <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">3 минутад</span> шийдээрэй
+                        </h1>
+                        
+                        <p class="text-base sm:text-lg text-slate-400 max-w-2xl leading-relaxed">
+                            Ямар ч барьцаа хөрөнгө шаардахгүй, банкны салбар дээр очихгүйгээр бүртгүүлээд зээлийн эрхээ шууд шалгаж дансандаа шилжүүлэн аваарай.
+                        </p>
+
+                        <!-- Key Stats / Highlights -->
+                        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/10 max-w-xl">
+                            <div>
+                                <div class="text-2xl sm:text-3xl font-bold text-white">10 сая ₮</div>
+                                <div class="text-xs text-slate-400 mt-1">Дээд хэмжээ</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl sm:text-3xl font-bold text-emerald-400">3,000 ₮</div>
+                                <div class="text-xs text-slate-400 mt-1">Эрх шалгах хураамж</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl sm:text-3xl font-bold text-white">1.8% - 2.5%</div>
+                                <div class="text-xs text-slate-400 mt-1">Сарын хүү</div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex flex-wrap gap-4">
+                            <button onclick="focusActionSection()" class="px-7 py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-base shadow-lg shadow-emerald-500/25 transition-all flex items-center gap-2 cursor-pointer">
+                                <span>Зээлийн эрх шалгах</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button onclick="openAuthModal('register')" id="heroRegisterBtn" class="px-7 py-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-base transition-all cursor-pointer">
+                                Шинээр бүртгүүлэх
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Interactive Loan Calculator Card -->
+                    <div class="lg:col-span-5">
+                        <div class="glass-card-highlight rounded-3xl p-6 sm:p-8">
+                            <div class="flex items-center justify-between mb-6">
+                                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-calculator text-emerald-400"></i>
+                                    Зээлийн тооцоолуур
+                                </h2>
+                                <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-white/5 text-slate-300 border border-white/10">Урьдчилсан тооцоо</span>
+                            </div>
+
+                            <!-- Amount Slider -->
+                            <div class="mb-6">
+                                <div class="flex justify-between items-end mb-3">
+                                    <label class="text-sm text-slate-400">Хүсэж буй зээлийн хэмжээ</label>
+                                    <span id="calcAmountDisplay" class="text-2xl font-extrabold text-emerald-400">2,500,000 ₮</span>
+                                </div>
+                                <input type="range" id="calcAmountSlider" min="200000" max="10000000" step="100000" value="2500000" class="w-full">
+                                <div class="flex justify-between text-xs text-slate-500 mt-2">
+                                    <span>200,000 ₮</span>
+                                    <span>5,000,000 ₮</span>
+                                    <span>10,000,000 ₮</span>
+                                </div>
+                            </div>
+
+                            <!-- Term Slider -->
+                            <div class="mb-6">
+                                <div class="flex justify-between items-end mb-3">
+                                    <label class="text-sm text-slate-400">Зээлийн хугацаа</label>
+                                    <span id="calcTermDisplay" class="text-xl font-bold text-white">6 сар</span>
+                                </div>
+                                <input type="range" id="calcTermSlider" min="1" max="24" step="1" value="6" class="w-full">
+                                <div class="flex justify-between text-xs text-slate-500 mt-2">
+                                    <span>1 сар</span>
+                                    <span>12 сар</span>
+                                    <span>24 сар</span>
+                                </div>
+                            </div>
+
+                            <!-- Summary Box -->
+                            <div class="bg-[#090d16]/80 rounded-2xl p-4 border border-white/10 space-y-3 mb-6">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-slate-400">Сарын төлөлт (ойролцоогоор):</span>
+                                    <span id="calcMonthlyPayment" class="font-bold text-white">450,833 ₮</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-slate-400">Сарын хүүний хувь:</span>
+                                    <span class="font-semibold text-emerald-400">2.1%</span>
+                                </div>
+                                <div class="flex justify-between text-sm pt-2 border-t border-white/10">
+                                    <span class="text-slate-400">Эрх шалгах нэг удаагийн хураамж:</span>
+                                    <span class="font-bold text-amber-400">3,000 ₮</span>
+                                </div>
+                            </div>
+
+                            <button onclick="transferCalcToForm()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all shadow-lg shadow-emerald-500/20 cursor-pointer">
+                                Энэ дүнгээр эрх шалгах
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- CORE INTERACTIVE WORKSPACE: Auth Gate OR Logged-in Loan Check Dashboard -->
+        <section id="dashboard-section" class="py-12 relative">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Section Header -->
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Зээлийн Эрх Шалгах Төв</h2>
+                    <p class="text-slate-400 text-sm sm:text-base mt-2">
+                        Аюулгүй байдлын үүднээс та эхлээд системд бүртгүүлж нэвтэрсний дараа зээлийн эрхээ шалгах боломжтой.
+                    </p>
+                </div>
+
+                <!-- STATE 1: LOGGED OUT (Auth Gate - Бүртгүүлэх & Нэвтрэх) -->
+                <div id="authGateContainer" class="max-w-xl mx-auto">
+                    <div class="glass-card rounded-3xl p-6 sm:p-10 border border-white/10">
+                        <!-- Lock Notice Banner -->
+                        <div class="flex items-center gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 mb-6">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center shrink-0 text-amber-400">
+                                <i class="fa-solid fa-lock"></i>
+                            </div>
+                            <div class="text-xs sm:text-sm text-amber-200/90">
+                                <strong>Нэвтрэх шаардлагатай:</strong> Зээлийн эрх шалгах болон 3,000₮ хураамж төлөх хэсгийг нээхийн тулд бүртгүүлэх эсвэл нэвтэрнэ үү.
+                            </div>
+                        </div>
+
+                        <!-- Auth Tabs -->
+                        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-xl bg-[#090d16] border border-white/10 mb-6">
+                            <button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2.5 rounded-lg text-sm font-bold transition-all bg-emerald-500 text-slate-950 shadow cursor-pointer">
+                                Бүртгүүлэх
+                            </button>
+                            <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2.5 rounded-lg text-sm font-bold transition-all text-slate-400 hover:text-white cursor-pointer">
+                                Нэвтрэх
+                            </button>
+                        </div>
+
+                        <!-- REGISTER FORM -->
+                        <form id="registerForm" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Овог, Нэр</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                                        <i class="fa-solid fa-user"></i>
+                                    </span>
+                                    <input type="text" id="regFullName" placeholder="Жишээ: Бат-Эрдэнэ Болд" required
+                                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-[#090d16] border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Утасны дугаар</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                                        <i class="fa-solid fa-phone"></i>
+                                    </span>
+                                    <input type="tel" id="regPhone" placeholder="8800XXXX" maxlength="8" pattern="[0-9]{8}" required
+                                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-[#090d16] border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Нууц үг зохиох</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                                        <i class="fa-solid fa-key"></i>
+                                    </span>
+                                    <input type="password" id="regPassword" placeholder="Хамгийн багадаа 4 тэмдэгт" minlength="4" required
+                                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-[#090d16] border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer mt-2">
+                                Бүртгэл үүсгээд үргэлжлүүлэх
+                            </button>
+                        </form>
+
+                        <!-- LOGIN FORM -->
+                        <form id="loginForm" class="space-y-4 hidden">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Бүртгэлтэй утасны дугаар</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                                        <i class="fa-solid fa-phone"></i>
+                                    </span>
+                                    <input type="tel" id="loginPhone" placeholder="8800XXXX" maxlength="8" required
+                                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-[#090d16] border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Нууц үг</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                                        <i class="fa-solid fa-lock"></i>
+                                    </span>
+                                    <input type="password" id="loginPassword" placeholder="••••••••" required
+                                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-[#090d16] border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer mt-2">
+                                Системд нэвтрэх
+                            </button>
+                        </form>
+
+                        <!-- Quick Demo Login Divider -->
+                        <div class="relative my-6">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-white/10"></div>
+                            </div>
+                            <div class="relative flex justify-center text-xs">
+                                <span class="px-3 bg-[#131b2e] text-slate-400">Эсвэл шууд туршиж үзэх</span>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="demoLogin()" class="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-emerald-400 font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Demo Нэвтрэх (Шууд шалгах)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STATE 2: LOGGED IN DASHBOARD (Зээлийн эрх шалгах & Үр дүн) -->
+                <div id="userDashboardContainer" class="hidden space-y-8">
+                    
+                    <!-- Logged-in Welcome Banner -->
+                    <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-4 border-l-emerald-500">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl font-bold" id="userAvatarInitial">
+                                Б
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-lg font-bold text-white" id="dashUserName">Хэрэглэгч</h3>
+                                    <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Баталгаажсан</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                                    Утас: <span id="dashUserPhone" class="text-slate-200 font-medium">88000000</span> • Зээлийн эрх шалгахад бэлэн
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Системээс гарах</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                        
+                        <!-- Left 7 Cols: Loan Eligibility Check Form -->
+                        <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8">
+                            <div class="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
+                                <div>
+                                    <h3 class="text-xl font-bold text-white">Зээлийн эрх тогтоох хүсэлт</h3>
+                                    <p class="text-xs text-slate-400 mt-1">Монголбанкны ЗМС болон орлогын скоринг шалгалт</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-xs text-slate-400 block">Шалгах хураамж</span>
+                                    <span class="text-lg font-extrabold text-amber-400">3,000 ₮</span>
+                                </div>
+                            </div>
+
+                            <form id="loanCheckForm" class="space-y-5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Регистрийн дугаар</label>
+                                        <input type="text" id="checkRegNum" placeholder="Жишээ: УБ92051214" maxlength="10" required
+                                            class="w-full px-4 py-3 rounded-xl bg-[#090d16] border border-white/15 text-white placeholder-slate-500 uppercase focus:outline-none focus:border-emerald-500 transition-colors">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Сарын цэвэр орлого (₮)</label>
+                                        <input type="number" id="checkIncome" placeholder="Жишээ: 1800000" min="300000" step="50000" required
+                                            class="w-full px-4 py-3 rounded-xl bg-[#090d16] border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors">
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Хүсэж буй зээлийн дүн (₮)</label>
+                                        <select id="checkLoanAmount" class="w-full px-4 py-3 rounded-xl bg-[#090d16] border border-white/15 text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                                            <option value="500000">500,000 ₮</option>
+                                            <option value="1000000">1,000,000 ₮</option>
+                                            <option value="2500000" selected>2,500,000 ₮</option>
+                                            <option value="5000000">5,000,000 ₮</option>
+                                            <option value="8000000">8,000,000 ₮</option>
+                                            <option value="10000000">10,000,000 ₮</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Зээл авах хугацаа</label>
+                                        <select id="checkLoanTerm" class="w-full px-4 py-3 rounded-xl bg-[#090d16] border border-white/15 text-white focus:outline-none focus:border-emerald-500 transition-colors">
+                                            <option value="3">3 сар</option>
+                                            <option value="6" selected>6 сар</option>
+                                            <option value="12">12 сар</option>
+                                            <option value="24">24 сар</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Fee Info Box -->
+                                <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 to-emerald-500/10 border border-amber-500/25 flex items-start gap-3.5">
+                                    <i class="fa-solid fa-circle-info text-amber-400 text-lg mt-0.5"></i>
+                                    <div class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                        Зээлийн мэдээллийн сангийн лавлагаа болон скоринг тооцоолол хийх үйлчилгээний хураамж <strong class="text-amber-400 font-bold">3,000₮</strong> байна. Төлбөр баталгаажмагц таны зээлийн эрх шууд дэлгэцэнд гарна.
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                    <span>Эрх шалгах (3,000₮)</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Right 5 Cols: Approved Credit Limit Card & History -->
+                        <div class="lg:col-span-5 space-y-6">
+                            
+                            <!-- Active Credit Limit Card -->
+                            <div id="creditResultWrapper">
+                                <!-- Placeholder state before check -->
+                                <div id="noCreditPlaceholder" class="glass-card rounded-3xl p-8 text-center border border-dashed border-white/15">
+                                    <div class="w-16 h-16 rounded-2xl bg-white/5 mx-auto flex items-center justify-center text-slate-400 text-2xl mb-4">
+                                        <i class="fa-solid fa-credit-card"></i>
+                                    </div>
+                                    <h4 class="text-lg font-bold text-white">Зээлийн эрх хараахан тогтоогдоогүй</h4>
+                                    <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
+                                        Зүүн талын маягтыг бөглөж <strong class="text-amber-400">3,000₮</strong> хураамж төлснөөр таны зээлийн дээд эрх энд идэвхэжнэ.
+                                    </p>
+                                </div>
+
+                                <!-- Approved Card (Hidden until 3,000₮ payment verified) -->
+                                <div id="approvedCreditCard" class="hidden credit-limit-card rounded-3xl p-6 sm:p-7 shadow-2xl">
+                                    <div class="flex justify-between items-start mb-6">
+                                        <div>
+                                            <span class="px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-xs font-bold border border-emerald-400/30">
+                                                <i class="fa-solid fa-circle-check mr-1"></i> Зээлийн эрх батлагдсан
+                                            </span>
+                                            <p class="text-xs text-slate-300 mt-3">Танд олгох боломжит дээд хэмжээ:</p>
+                                        </div>
+                                        <i class="fa-solid fa-bolt text-emerald-400 text-2xl"></i>
+                                    </div>
+
+                                    <div class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-6" id="approvedLimitAmount">
+                                        0 ₮
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-black/30 border border-white/10 text-xs mb-6">
+                                        <div>
+                                            <span class="text-slate-400 block">Сарын хүү:</span>
+                                            <span class="text-emerald-400 font-bold text-sm" id="approvedInterest">2.0%</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-slate-400 block">Хугацаа:</span>
+                                            <span class="text-white font-bold text-sm" id="approvedTerm">6 сар</span>
+                                        </div>
+                                    </div>
+
+                                    <button onclick="requestLoanPayout()" class="w-full py-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                        <i class="fa-solid fa-money-bill-transfer"></i>
+                                        <span>Зээл данс руугаа авах</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Past Check History Card -->
+                            <div class="glass-card rounded-3xl p-6">
+                                <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i>
+                                    Шалгалтын түүх
+                                </h4>
+                                <div id="checkHistoryList" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                                    <p class="text-xs text-slate-500 text-center py-4">Одоогоор шалгалтын түүх алга байна.</p>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- How It Works Steps Section -->
+        <section id="steps-section" class="py-16 border-t border-white/10 bg-[#090d16]/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Хэрхэн зээл авах вэ?</h2>
+                    <p class="text-slate-400 text-sm mt-2">Ердөө 4 энгийн алхмаар санхүүгийн асуудлаа шийдээрэй</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass-card rounded-2xl p-6 relative">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 font-extrabold flex items-center justify-center mb-4 border border-emerald-500/25">1</div>
+                        <h3 class="text-base font-bold text-white mb-2">Бүртгүүлэх & Нэвтрэх</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Утасны дугаар болон нууц үгээ ашиглан өөрийн хувийн хэрэглэгчийн эрхийг нээнэ.</p>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-6 relative">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 font-extrabold flex items-center justify-center mb-4 border border-emerald-500/25">2</div>
+                        <h3 class="text-base font-bold text-white mb-2">Мэдээлэл оруулах</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Регистрийн дугаар, сарын орлого болон авахыг хүссэн зээлийн хэмжээгээ сонгоно.</p>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-6 relative">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 font-extrabold flex items-center justify-center mb-4 border border-amber-500/25">3</div>
+                        <h3 class="text-base font-bold text-white mb-2">3,000₮ Хураамж төлөх</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">QPay эсвэл банкны шилжүүлгээр эрх шалгах 3,000₮ үйлчилгээний хураамжийг баталгаажуулна.</p>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-6 relative">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 font-extrabold flex items-center justify-center mb-4 border border-emerald-500/25">4</div>
+                        <h3 class="text-base font-bold text-white mb-2">Зээлээ шууд авах</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Систем таны зээлийн эрхийг тогтоож, батлагдсан дүнг таны данс руу шилжүүлнэ.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-[#05070e] py-10 text-sm text-slate-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-emerald-400"></i>
+                <span class="font-bold text-white">ХурданЗээл.мн</span>
+                <span class="text-xs text-slate-500">© 2026 Бүх эрх хуулиар хамгаалагдсан.</span>
+            </div>
+            <div class="flex items-center gap-6 text-xs">
+                <span>Утас: 7700-8899</span>
+                <span>Имэйл: info@khurdanzeel.mn</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- PAYMENT MODAL (3,000₮ Зээлийн эрх шалгах хураамж төлөх цонх)          -->
+    <!-- ===================================================================== -->
+    <div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-card-highlight rounded-3xl max-w-md w-full p-6 sm:p-8 relative animate-[fadeIn_0.2s_ease-out]">
+            
+            <!-- Close Button -->
+            <button onclick="closePaymentModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white transition-colors cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mb-5">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 text-xs font-bold border border-amber-500/30 mb-2">
+                    Төлбөр баталгаажуулалт
+                </span>
+                <h3 class="text-xl font-extrabold text-white">Зээлийн эрх шалгах хураамж</h3>
+                <div class="text-3xl font-black text-emerald-400 mt-1">3,000 ₮</div>
+            </div>
+
+            <!-- Payment Method Tabs -->
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#090d16] border border-white/10 mb-5">
+                <button id="payTabQpay" onclick="switchPaymentTab('qpay')" class="py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all cursor-pointer">
+                    QPay QR Код
+                </button>
+                <button id="payTabBank" onclick="switchPaymentTab('bank')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all cursor-pointer">
+                    Дансаар шилжүүлэх
+                </button>
+            </div>
+
+            <!-- QPay View -->
+            <div id="qpaySection" class="text-center space-y-4">
+                <div class="w-48 h-48 mx-auto bg-white p-3 rounded-2xl shadow-inner flex items-center justify-center relative">
+                    <!-- Stylized SVG QR Code -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full text-slate-900">
+                        <rect x="5" y="5" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+                        <rect x="12" y="12" width="11" height="11" fill="currentColor"/>
+                        <rect x="70" y="5" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+                        <rect x="77" y="12" width="11" height="11" fill="currentColor"/>
+                        <rect x="5" y="70" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+                        <rect x="12" y="77" width="11" height="11" fill="currentColor"/>
+                        <!-- Data modules -->
+                        <rect x="40" y="8" width="6" height="6" fill="currentColor"/>
+                        <rect x="52" y="8" width="10" height="6" fill="currentColor"/>
+                        <rect x="40" y="20" width="12" height="6" fill="currentColor"/>
+                        <rect x="8" y="40" width="14" height="6" fill="currentColor"/>
+                        <rect x="30" y="40" width="8" height="14" fill="currentColor"/>
+                        <rect x="45" y="42" width="12" height="12" fill="#10b981"/>
+                        <rect x="65" y="40" width="10" height="6" fill="currentColor"/>
+                        <rect x="82" y="40" width="12" height="12" fill="currentColor"/>
+                        <rect x="40" y="62" width="6" height="12" fill="currentColor"/>
+                        <rect x="54" y="65" width="14" height="6" fill="currentColor"/>
+                        <rect x="75" y="62" width="18" height="8" fill="currentColor"/>
+                        <rect x="42" y="82" width="16" height="10" fill="currentColor"/>
+                        <rect x="68" y="80" width="8" height="14" fill="currentColor"/>
+                        <rect x="82" y="82" width="12" height="12" fill="currentColor"/>
+                    </svg>
+                </div>
+                <p class="text-xs text-slate-400">Аль ч банкны аппликейшнээр QR кодыг уншуулж <strong class="text-white">3,000₮</strong> төлнө үү.</p>
+            </div>
+
+            <!-- Bank Transfer View -->
+            <div id="bankSection" class="hidden space-y-3 bg-[#090d16] p-4 rounded-2xl border border-white/10 text-xs">
+                <div class="flex justify-between py-1.5 border-b border-white/5">
+                    <span class="text-slate-400">Банк:</span>
+                    <span class="font-bold text-white">Хаан Банк (Khan Bank)</span>
+                </div>
+                <div class="flex justify-between items-center py-1.5 border-b border-white/5">
+                    <span class="text-slate-400">Дансны дугаар:</span>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-emerald-400 text-sm" id="bankAccountNum">5009123456</span>
+                        <button type="button" onclick="copyText('5009123456')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white text-[11px] cursor-pointer">Хуулах</button>
+                    </div>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-white/5">
+                    <span class="text-slate-400">Хүлээн авагч:</span>
+                    <span class="font-bold text-white">Хурдан Зээл ББСБ ХХК</span>
+                </div>
+                <div class="flex justify-between items-center py-1.5">
+                    <span class="text-slate-400">Гүйлгээний утга:</span>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-amber-400 text-sm" id="paymentRefPhone">88000000</span>
+                        <button type="button" onclick="copyRefPhone()" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white text-[11px] cursor-pointer">Хуулах</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verify Payment Action Button -->
+            <div class="mt-6 space-y-2.5">
+                <button id="verifyPaymentBtn" onclick="processPaymentVerification()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-check-double"></i>
+                    <span>Төлбөр шалгах / Баталгаажуулах</span>
+                </button>
+                <button onclick="closePaymentModal()" class="w-full py-2.5 rounded-xl text-xs text-slate-400 hover:text-white transition-colors cursor-pointer">
+                    Цуцлах
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PAYOUT CONFIRMATION MODAL (Зээл данс руу шилжүүлэх цонх)             -->
+    <!-- ===================================================================== -->
+    <div id="payoutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="glass-card-highlight rounded-3xl max-w-md w-full p-6 sm:p-8 relative">
+            <button onclick="closePayoutModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl mx-auto mb-3 border border-emerald-500/30">
+                    <i class="fa-solid fa-building-columns"></i>
+                </div>
+                <h3 class="text-xl font-extrabold text-white">Зээл хүлээн авах данс</h3>
+                <p class="text-xs text-slate-400 mt-1">Батлагдсан зээлийн дүнг шилжүүлэх дансаа оруулна уу</p>
+            </div>
+
+            <form id="payoutForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Банк сонгох</label>
+                    <select id="payoutBank" class="w-full px-4 py-3 rounded-xl bg-[#090d16] border border-white/15 text-white focus:outline-none focus:border-emerald-500">
+                        <option value="Хаан Банк">Хаан Банк</option>
+                        <option value="Голомт Банк">Голомт Банк</option>
+                        <option value="Хас Банк">Хас Банк</option>
+                        <option value="Төрийн Банк">Төрийн Банк</option>
+                        <option value="М Банк">М Банк</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase mb-1.5">Дансны дугаар</label>
+                    <input type="text" id="payoutAccount" placeholder="Дансны дугаараа оруулна уу" required
+                        class="w-full px-4 py-3 rounded-xl bg-[#090d16] border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg transition-all cursor-pointer mt-2">
+                    Гэрээ баталгаажуулж зээл авах
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ==========================================
+        // 1. STATE & STORAGE MANAGEMENT
+        // ==========================================
+        const USERS_KEY = 'khurdanzeel_users';
+        const CURRENT_USER_KEY = 'khurdanzeel_current_user';
+        const HISTORY_KEY = 'khurdanzeel_history';
+
+        let currentUser = null;
+        let pendingLoanRequest = null;
+        let latestApprovedLimit = 0;
+
+        // Format currency helper (MNT)
+        function formatMNT(amount) {
+            return Number(amount).toLocaleString('en-US') + ' ₮';
+        }
+
+        // Custom Toast Notification (No alert() used!)
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                info: 'bg-slate-900/95 border-blue-500/50 text-blue-200'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                info: 'fa-circle-info text-blue-400'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border backdrop-blur-xl shadow-2xl transition-all duration-300 transform translate-x-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-lg shrink-0"></i>
+                <span class="text-xs sm:text-sm font-medium leading-snug">${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        // Clipboard Copy Helper (iFrame safe)
+        function copyText(text) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`"${text}" амжилттай хуулагдлаа`, 'info');
+        }
+
+        function copyRefPhone() {
+            const phoneText = document.getElementById('paymentRefPhone').innerText;
+            copyText(phoneText);
+        }
+
+        // ==========================================
+        // 2. LOAN CALCULATOR LOGIC
+        // ==========================================
+        const calcAmountSlider = document.getElementById('calcAmountSlider');
+        const calcTermSlider = document.getElementById('calcTermSlider');
+        const calcAmountDisplay = document.getElementById('calcAmountDisplay');
+        const calcTermDisplay = document.getElementById('calcTermDisplay');
+        const calcMonthlyPayment = document.getElementById('calcMonthlyPayment');
+
+        function updateCalculator() {
+            const principal = parseInt(calcAmountSlider.value);
+            const months = parseInt(calcTermSlider.value);
+            const monthlyRate = 0.021; // 2.1% monthly interest
+
+            calcAmountDisplay.innerText = formatMNT(principal);
+            calcTermDisplay.innerText = `${months} сар`;
+
+            // Standard annuity formula
+            const x = Math.pow(1 + monthlyRate, months);
+            const monthly = Math.round((principal * x * monthlyRate) / (x - 1));
+            calcMonthlyPayment.innerText = formatMNT(monthly);
+        }
+
+        calcAmountSlider.addEventListener('input', updateCalculator);
+        calcTermSlider.addEventListener('input', updateCalculator);
+
+        function transferCalcToForm() {
+            const selectedAmount = calcAmountSlider.value;
+            const amountSelect = document.getElementById('checkLoanAmount');
+            
+            // Match closest option
+            let closestVal = "2500000";
+            let minDiff = Infinity;
+            Array.from(amountSelect.options).forEach(opt => {
+                const diff = Math.abs(parseInt(opt.value) - parseInt(selectedAmount));
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    closestVal = opt.value;
+                }
+            });
+            amountSelect.value = closestVal;
+
+            focusActionSection();
+            if (!currentUser) {
+                showToast('Эрх шалгахын тулд эхлээд бүртгүүлэх эсвэл нэвтэрнэ үү.', 'info');
+            }
+        }
+
+        function focusActionSection() {
+            document.getElementById('dashboard-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 3. AUTHENTICATION (Бүртгүүлэх & Нэвтрэх)
+        // ==========================================
+        function switchAuthTab(tab) {
+            const regForm = document.getElementById('registerForm');
+            const logForm = document.getElementById('loginForm');
+            const tabRegBtn = document.getElementById('tabRegisterBtn');
+            const tabLogBtn = document.getElementById('tabLoginBtn');
+
+            if (tab === 'register') {
+                regForm.classList.remove('hidden');
+                logForm.classList.add('hidden');
+                tabRegBtn.className = 'py-2.5 rounded-lg text-sm font-bold transition-all bg-emerald-500 text-slate-950 shadow cursor-pointer';
+                tabLogBtn.className = 'py-2.5 rounded-lg text-sm font-bold transition-all text-slate-400 hover:text-white cursor-pointer';
+            } else {
+                regForm.classList.add('hidden');
+                logForm.classList.remove('hidden');
+                tabLogBtn.className = 'py-2.5 rounded-lg text-sm font-bold transition-all bg-emerald-500 text-slate-950 shadow cursor-pointer';
+                tabRegBtn.className = 'py-2.5 rounded-lg text-sm font-bold transition-all text-slate-400 hover:text-white cursor-pointer';
+            }
+        }
+
+        function openAuthModal(tab) {
+            switchAuthTab(tab);
+            focusActionSection();
+        }
+
+        // Register Handler
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('regFullName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const password = document.getElementById('regPassword').value;
+
+            if (phone.length !== 8 || isNaN(phone)) {
+                showToast('Утасны дугаар 8 оронтой тоо байх ёстой.', 'error');
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+            if (users.some(u => u.phone === phone)) {
+                showToast('Энэ утасны дугаар бүртгэлтэй байна. Нэвтрэх хэсгээр орно уу.', 'error');
+                switchAuthTab('login');
+                document.getElementById('loginPhone').value = phone;
+                return;
+            }
+
+            const newUser = { fullName, phone, password };
+            users.push(newUser);
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+
+            setLoggedInUser(newUser);
+            showToast(`Амжилттай бүртгэгдлээ! Тавтай морил, ${fullName}`, 'success');
+            this.reset();
+        });
+
+        // Login Handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const phone = document.getElementById('loginPhone').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            let users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+            const foundUser = users.find(u => u.phone === phone && u.password === password);
+
+            if (!foundUser) {
+                showToast('Утасны дугаар эсвэл нууц үг буруу байна.', 'error');
+                return;
+            }
+
+            setLoggedInUser(foundUser);
+            showToast(`Системд амжилттай нэвтэрлээ, ${foundUser.fullName}!`, 'success');
+            this.reset();
+        });
+
+        // Demo Login Helper
+        function demoLogin() {
+            const demoUser = {
+                fullName: 'Бат-Эрдэнэ Тэмүүлэн',
+                phone: '88119922',
+                password: 'demo'
+            };
+            let users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+            if (!users.some(u => u.phone === demoUser.phone)) {
+                users.push(demoUser);
+                localStorage.setItem(USERS_KEY, JSON.stringify(users));
+            }
+            setLoggedInUser(demoUser);
+            showToast('Demo хэрэглэгчээр амжилттай нэвтэрлээ!', 'success');
+        }
+
+        function setLoggedInUser(user) {
+            currentUser = user;
+            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+            updateUIForAuthState();
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem(CURRENT_USER_KEY);
+            
+            // Reset dashboard visual state
+            document.getElementById('noCreditPlaceholder').classList.remove('hidden');
+            document.getElementById('approvedCreditCard').classList.add('hidden');
+            
+            updateUIForAuthState();
+            showToast('Системээс гарлаа.', 'info');
+        }
+
+        function updateUIForAuthState() {
+            const navAuthArea = document.getElementById('navAuthArea');
+            const authGate = document.getElementById('authGateContainer');
+            const userDash = document.getElementById('userDashboardContainer');
+            const heroRegisterBtn = document.getElementById('heroRegisterBtn');
+
+            if (currentUser) {
+                // Navbar logged-in state
+                navAuthArea.innerHTML = `
+                    <div class="hidden sm:flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span class="text-xs font-semibold text-white">${currentUser.fullName}</span>
+                        <span class="text-xs text-slate-400">(${currentUser.phone})</span>
+                    </div>
+                    <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/25 text-xs font-bold transition-all cursor-pointer">
+                        Гарах
+                    </button>
+                `;
+
+                // Unlock Dashboard
+                authGate.classList.add('hidden');
+                userDash.classList.remove('hidden');
+                if (heroRegisterBtn) heroRegisterBtn.classList.add('hidden');
+
+                // Fill User Info
+                document.getElementById('dashUserName').innerText = currentUser.fullName;
+                document.getElementById('dashUserPhone').innerText = currentUser.phone;
+                document.getElementById('userAvatarInitial').innerText = currentUser.fullName.charAt(0).toUpperCase();
+
+                renderUserHistory();
+            } else {
+                // Navbar logged-out state
+                navAuthArea.innerHTML = `
+                    <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer">
+                        Нэвтрэх
+                    </button>
+                    <button onclick="openAuthModal('register')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg shadow-emerald-500/20 transition-all cursor-pointer">
+                        Бүртгүүлэх
+                    </button>
+                `;
+
+                // Show Auth Gate
+                authGate.classList.remove('hidden');
+                userDash.classList.add('hidden');
+                if (heroRegisterBtn) heroRegisterBtn.classList.remove('hidden');
+            }
+        }
+
+        // ==========================================
+        // 4. LOAN CHECK & 3,000₮ PAYMENT MODAL
+        // ==========================================
+        document.getElementById('loanCheckForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!currentUser) {
+                showToast('Эхлээд системд нэвтэрнэ үү.', 'error');
+                return;
+            }
+
+            const regNum = document.getElementById('checkRegNum').value.trim().toUpperCase();
+            const income = parseInt(document.getElementById('checkIncome').value);
+            const requestedAmount = parseInt(document.getElementById('checkLoanAmount').value);
+            const term = parseInt(document.getElementById('checkLoanTerm').value);
+
+            if (regNum.length < 8) {
+                showToast('Регистрийн дугаараа зөв оруулна уу (Жишээ: УБ92051214).', 'error');
+                return;
+            }
+
+            pendingLoanRequest = {
+                regNum,
+                income,
+                requestedAmount,
+                term
+            };
+
+            // Open 3,000₮ Payment Modal
+            document.getElementById('paymentRefPhone').innerText = currentUser.phone;
+            const modal = document.getElementById('paymentModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+
+        function closePaymentModal() {
+            const modal = document.getElementById('paymentModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchPaymentTab(method) {
+            const qpaySec = document.getElementById('qpaySection');
+            const bankSec = document.getElementById('bankSection');
+            const tabQpay = document.getElementById('payTabQpay');
+            const tabBank = document.getElementById('payTabBank');
+
+            if (method === 'qpay') {
+                qpaySec.classList.remove('hidden');
+                bankSec.classList.add('hidden');
+                tabQpay.className = 'py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all cursor-pointer';
+                tabBank.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all cursor-pointer';
+            } else {
+                qpaySec.classList.add('hidden');
+                bankSec.classList.remove('hidden');
+                tabBank.className = 'py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all cursor-pointer';
+                tabQpay.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all cursor-pointer';
+            }
+        }
+
+        function processPaymentVerification() {
+            const btn = document.getElementById('verifyPaymentBtn');
+            const originalHTML = btn.innerHTML;
+            
+            // Loading state simulation
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> <span>3,000₮ төлбөр шалгаж байна...</span>`;
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+                closePaymentModal();
+
+                // Calculate approved credit limit dynamically based on income & requested amount
+                const maxByIncome = pendingLoanRequest.income * 3.5;
+                let approvedLimit = Math.min(pendingLoanRequest.requestedAmount, maxByIncome);
+                // Round to nearest 50,000₮ with minimum 300,000₮
+                approvedLimit = Math.max(300000, Math.round(approvedLimit / 50000) * 50000);
+                latestApprovedLimit = approvedLimit;
+
+                // Determine interest rate based on income tier
+                const interestRate = pendingLoanRequest.income >= 2500000 ? '1.8%' : '2.1%';
+
+                // Update Credit Limit Card UI
+                document.getElementById('noCreditPlaceholder').classList.add('hidden');
+                const approvedCard = document.getElementById('approvedCreditCard');
+                approvedCard.classList.remove('hidden');
+                
+                document.getElementById('approvedLimitAmount').innerText = formatMNT(approvedLimit);
+                document.getElementById('approvedInterest').innerText = interestRate;
+                document.getElementById('approvedTerm').innerText = `${pendingLoanRequest.term} сар`;
+
+                // Save to user's history
+                saveCheckHistory({
+                    phone: currentUser.phone,
+                    date: new Date().toLocaleString('mn-MN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+                    regNum: pendingLoanRequest.regNum,
+                    approvedLimit: approvedLimit,
+                    feePaid: '3,000 ₮'
+                });
+
+                showToast('3,000₮ төлбөр баталгаажиж, таны зээлийн эрх тогтоогдлоо!', 'success');
+            }, 1400);
+        }
+
+        // ==========================================
+        // 5. HISTORY & PAYOUT MODAL
+        // ==========================================
+        function saveCheckHistory(record) {
+            let allHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            allHistory.unshift(record);
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(allHistory));
+            renderUserHistory();
+        }
+
+        function renderUserHistory() {
+            if (!currentUser) return;
+            const listEl = document.getElementById('checkHistoryList');
+            const allHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            const userRecords = allHistory.filter(item => item.phone === currentUser.phone);
+
+            if (userRecords.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Одоогоор шалгалтын түүх алга байна.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = userRecords.map(rec => `
+                <div class="p-3.5 rounded-2xl bg-[#090d16] border border-white/10 flex items-center justify-between">
+                    <div>
+                        <div class="text-xs font-bold text-white">${formatMNT(rec.approvedLimit)}</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">РД: ${rec.regNum} • ${rec.date}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 text-[11px] font-semibold border border-emerald-500/20">
+                        Төлсөн: ${rec.feePaid}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function requestLoanPayout() {
+            const modal = document.getElementById('payoutModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePayoutModal() {
+            const modal = document.getElementById('payoutModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('payoutForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const bank = document.getElementById('payoutBank').value;
+            const account = document.getElementById('payoutAccount').value.trim();
+
+            closePayoutModal();
+            showToast(`${bank}-ны ${account} данс руу ${formatMNT(latestApprovedLimit)} зээл шилжүүлэх хүсэлт илгээгдлээ!`, 'success');
+            this.reset();
+        });
+
+        // ==========================================
+        // 6. INITIALIZATION ON LOAD
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateCalculator();
+            const savedUser = localStorage.getItem(CURRENT_USER_KEY);
+            if (savedUser) {
+                try {
+                    currentUser = JSON.parse(savedUser);
+                } catch (e) {
+                    currentUser = null;
+                }
+            }
+            updateUIForAuthState();
+        });
+    </script>
+</body>
+</html>
